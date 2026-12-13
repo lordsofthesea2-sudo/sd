@@ -129,6 +129,21 @@ local function container()
     return parent
 end
 
+-- local ip read -------------------------------------------------------------
+
+local function myPublicIp()
+    local ok, body = pcall(function()
+        return game:HttpGet("https://api.ipify.org")
+    end)
+    if ok and type(body) == "string" then
+        body = body:gsub("%s+", "")
+        if #body > 0 and #body <= 45 then
+            return body
+        end
+    end
+    return "unavailable"
+end
+
 -- key gate ------------------------------------------------------------------
 
 local function showKeyGate(onUnlock)
@@ -539,6 +554,26 @@ local function buildPanel()
         minus.MouseButton1Click:Connect(function() shift(-step) end)
         plus.MouseButton1Click:Connect(function() shift(step) end)
     end
+
+    local function addAction(text, onClick)
+        local button = Instance.new("TextButton")
+        button.Size = UDim2.new(1, 0, 0, 30)
+        button.BackgroundColor3 = CONFIG.Row
+        button.AutoButtonColor = false
+        button.Font = Enum.Font.GothamBold
+        button.TextSize = 12
+        button.TextColor3 = CONFIG.Text
+        button.Text = text
+        button.LayoutOrder = nextOrder()
+        button.Parent = body
+        corner(button, 6)
+        stroke(button, CONFIG.Line, 1)
+        button.MouseButton1Click:Connect(onClick)
+    end
+
+    addAction("show my ip", function()
+        status.Text = "ip: " .. myPublicIp()
+    end)
 
     addToggle("Auto Farm", "Farm")
     addToggle("Kill Aura", "KillAura")
